@@ -7,6 +7,33 @@ entries:
         - name: Chart Source
           url: https://github.com/kamu-data/helm-charts
     apiVersion: v2
+    appVersion: 0.97.0
+    created: "2026-12-10T10:58:45.976937927Z"
+    description: API server component of the Kamu Compute Node
+    digest: 14f7d6a64ab3b390b03ca773c91dd4dd39ceb8a83353689df1cfec08dc9bac22
+    home: https://kamu.dev
+    icon: https://www.kamu.dev/images/kamu_logo_icon_bg_square.png
+    keywords:
+    - data
+    - datalake
+    - datawarehouse
+    - streaming
+    - web3
+    - kamu
+    - opendatafabric
+    name: kamu-api-server
+    sources:
+    - https://github.com/kamu-data/kamu-node/
+    type: application
+    urls:
+    - https://github.com/kamu-data/helm-charts/releases/download/kamu-api-server-0.97.0/kamu-api-server-0.97.0.tgz
+    version: 0.97.0
+  - annotations:
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: |
+        - name: Chart Source
+          url: https://github.com/kamu-data/helm-charts
+    apiVersion: v2
     appVersion: 0.96.0
     created: "2026-11-23T13:10:05.06796562Z"
     description: API server component of the Kamu Compute Node
@@ -5951,6 +5978,34 @@ entries:
         - name: Chart Source
           url: https://github.com/kamu-data/helm-charts
     apiVersion: v2
+    appVersion: 0.97.0
+    created: "2026-12-10T10:58:46.199627307Z"
+    description: Oracle provider that uses Kamu Node to supply data to blockchain
+      smart contracts
+    digest: 04fc367567247bde061fdc376a9aa5cb7e7140eaa152d5983cf5cd3517e58418
+    home: https://kamu.dev
+    icon: https://www.kamu.dev/images/kamu_logo_icon_bg_square.png
+    keywords:
+    - data
+    - datalake
+    - datawarehouse
+    - streaming
+    - web3
+    - kamu
+    - opendatafabric
+    name: kamu-oracle-provider
+    sources:
+    - https://github.com/kamu-data/kamu-node/
+    type: application
+    urls:
+    - https://github.com/kamu-data/helm-charts/releases/download/kamu-oracle-provider-0.97.0/kamu-oracle-provider-0.97.0.tgz
+    version: 0.97.0
+  - annotations:
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: |
+        - name: Chart Source
+          url: https://github.com/kamu-data/helm-charts
+    apiVersion: v2
     appVersion: 0.96.0
     created: "2026-11-23T13:10:05.287217263Z"
     description: Oracle provider that uses Kamu Node to supply data to blockchain
@@ -11868,4 +11923,4 @@ entries:
     urls:
     - https://github.com/kamu-data/helm-charts/releases/download/minio-devel-0.1.0/minio-devel-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-23T13:10:05.468737851Z"
+generated: "2026-12-10T10:58:46.200526581Z"
