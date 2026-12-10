@@ -14,17 +14,31 @@ spec:
     rules:
       - alert: OutboxFailedConsumers
         expr: >
-          sum by (namespace,service) (
-            kamu_api_server_outbox_failed_consumers_total {
-              namespace="{{ .Release.Namespace }}",
-              service="{{ $fullname }}",
-            }
+          max by (namespace,service,producer,consumer) (
+            kamu_api_server_outbox_failed_consumers_total { {{ $sel }} }
           ) > 0
         annotations:
           message: >
             API server {{ .Release.Namespace }}/{{ $fullname }}
-            have stopped processing some outbox messages and requires manual intervention.
+            outbox consumer {{ "{{" }} $labels.consumer {{ "}}" }}
+            has stopped processing messages of {{ "{{" }} $labels.producer {{ "}}" }}
+            and requires a restart.
           summary: Outbox Consumption Failed
+        labels:
+          severity: critical
+
+      - alert: BackgroundAgentDown
+        expr: >
+          max by (namespace,service,pod,agent) (
+            kamu_api_server_background_agent_running { {{ $sel }} }
+          ) == 0
+        for: {{ $alerts.backgroundAgentDown.for }}
+        annotations:
+          message: >
+            API server {{ .Release.Namespace }}/{{ "{{" }} $labels.pod {{ "}}" }}
+            background agent {{ "{{" }} $labels.agent {{ "}}" }} is not running -
+            it keeps failing and waits between restarts, so its work is not done.
+          summary: Background Agent Down
         labels:
           severity: critical
 
@@ -141,6 +155,86 @@ spec:
             API server {{ .Release.Namespace }}/{{ $fullname }}
             tasks wait in queue for more than {{ $alerts.taskQueueWait.thresholdSeconds }}s (p95).
           summary: Task Queue Saturated
+        labels:
+          severity: warning
+
+      - alert: TaskFailureRate
+        expr: >
+          (
+            sum by (namespace,service,plan_type) (
+              increase(kamu_api_server_task_agent_task_duration_seconds_count { {{ $sel }}, outcome="failed" }[30m])
+            )
+            /
+            sum by (namespace,service,plan_type) (
+              increase(kamu_api_server_task_agent_task_duration_seconds_count { {{ $sel }} }[30m])
+            )
+          ) > {{ $alerts.taskFailureRate.ratio }}
+          and
+          sum by (namespace,service,plan_type) (
+            increase(kamu_api_server_task_agent_task_duration_seconds_count { {{ $sel }}, outcome="failed" }[30m])
+          ) >= {{ $alerts.taskFailureRate.minFailures }}
+        annotations:
+          message: >
+            API server {{ .Release.Namespace }}/{{ $fullname }}
+            {{ "{{" }} $value | humanizePercentage {{ "}}" }} of {{ "{{" }} $labels.plan_type {{ "}}" }} tasks
+            failed over the last 30m.
+          summary: Task Failure Rate High
+        labels:
+          severity: warning
+
+      # Flows fail only after exhausting their retries - these are the failures users see
+      - alert: FlowFailureRate
+        expr: >
+          (
+            sum by (namespace,service,flow_type) (
+              increase(kamu_api_server_flow_system_flow_duration_seconds_count { {{ $sel }}, outcome="failed" }[30m])
+            )
+            /
+            sum by (namespace,service,flow_type) (
+              increase(kamu_api_server_flow_system_flow_duration_seconds_count { {{ $sel }} }[30m])
+            )
+          ) > {{ $alerts.flowFailureRate.ratio }}
+          and
+          sum by (namespace,service,flow_type) (
+            increase(kamu_api_server_flow_system_flow_duration_seconds_count { {{ $sel }}, outcome="failed" }[30m])
+          ) >= {{ $alerts.flowFailureRate.minFailures }}
+        annotations:
+          message: >
+            API server {{ .Release.Namespace }}/{{ $fullname }}
+            {{ "{{" }} $value | humanizePercentage {{ "}}" }} of {{ "{{" }} $labels.flow_type {{ "}}" }} flows
+            failed after retries over the last 30m - check configuration and external dependencies.
+          summary: Flow Failure Rate High
+        labels:
+          severity: warning
+
+      - alert: OutboxBacklogGrowing
+        expr: >
+          max by (namespace,service,producer,consumer) (
+            kamu_api_server_outbox_messages_pending_total { {{ $sel }} }
+          ) > {{ $alerts.outboxBacklog.threshold }}
+        for: 15m
+        annotations:
+          message: >
+            API server {{ .Release.Namespace }}/{{ $fullname }}
+            outbox consumer {{ "{{" }} $labels.consumer {{ "}}" }}
+            falls behind producer {{ "{{" }} $labels.producer {{ "}}" }}
+            ({{ "{{" }} $value {{ "}}" }} pending).
+          summary: Outbox Backlog Growing
+        labels:
+          severity: warning
+
+      - alert: BackgroundAgentRestarting
+        expr: >
+          sum by (namespace,service,pod,agent,reason) (
+            increase(kamu_api_server_background_agent_restarts_total { {{ $sel }} }[15m])
+          ) > 0
+        annotations:
+          message: >
+            API server {{ .Release.Namespace }}/{{ "{{" }} $labels.pod {{ "}}" }}
+            background agent {{ "{{" }} $labels.agent {{ "}}" }} was restarted
+            (reason: {{ "{{" }} $labels.reason {{ "}}" }}) - see its logs.
+            Reason "completed" indicates a bug in the agent.
+          summary: Background Agent Restarting
         labels:
           severity: warning
 {{- end }}
